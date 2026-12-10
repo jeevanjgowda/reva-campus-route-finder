@@ -1,46 +1,92 @@
-# Reva Campus Route Finder: Routing Contribution
+# RevaVerse — REVA University Campus Route Finder
 
-This repository isolates my individual contribution to the RevaVerse campus
-route finder: a Dijkstra-based route search and its automated tests.
+RevaVerse is a **mobile-first campus route finder** for **REVA University** (Rukmini Knowledge Park, Kattigenahalli, Yelahanka, Bengaluru), built on an interactive **Leaflet + OpenStreetMap** map with a Google Maps-inspired navigation experience. Built for new students, parents, and visitors walking on campus.
 
-The authorship is recorded in the team repository commit
-[`5133dff`](https://github.com/jtr-0901/RevaVerse/commit/5133dff8dcc7d347c8eb7e401cfc7857c71f9071),
-which added `src/utils/dijkstra.ts` and `src/utils/dijkstra.test.ts`.
+> **Strictly On-Campus & OSM-Verified:** Every station (`lat`, `lng`) and walkway path (`points`) is sourced directly from OpenStreetMap features inside REVA University campus.
 
-## What it does
+---
 
-- Finds the lowest-walking-time route over `(station, line)` states using
-  Dijkstra's algorithm and a custom min-heap.
-- Breaks equal-time route ties by preferring fewer line changes.
-- Returns route steps, active stations and edges, transfer stations, total
-  walking time, and distance.
-- Handles same-station, disconnected, and invalid-station requests.
-- Tests direct routes, same-station results, disconnected routes, transfers,
-  and tie-breaking.
+## Features
 
-## Project layout
+- **Real Geographic Map (Leaflet + OpenStreetMap):**
+  - Centered on REVA University, Kattigenahalli, Yelahanka, Bengaluru (`13.115403, 77.635770`) using OpenStreetMap tiles with visible attribution (no API keys required).
+  - Stations rendered as interactive markers (white circles for single-line stations, larger rings for interchanges).
+  - Coloured polylines tracing real campus walkways (`points` arrays of `[lat, lng]` bends).
+  - **Touch & Mouse Controls:** Pinch-to-zoom, drag-to-pan, mouse-wheel zoom, plus floating **Zoom In (`+`)**, **Zoom Out (`-`)**, and **Reset** buttons.
+  - **Line Legend:** Toggleable legend showing all 4 campus corridors and interchange symbols.
+- **Distance & Walking Time Calculation:**
+  - Walkway distances are computed directly from each connection's `[lat, lng]` `points` using the Haversine formula (`src/utils/distance.ts`).
+  - Walking durations are calculated at **1.3 metres per second**.
+- **Dijkstra Route Finder (Written from Scratch):**
+  - Searches over `(station, line)` states using a custom min-heap priority queue (`src/utils/dijkstra.ts`).
+  - Optimizes for **lowest total walking minutes**, breaking ties by **fewer line changes**.
+  - Handles **same From/To** and **no route found** states cleanly.
+- **Google Maps-Style Mobile UX:**
+  - Floating **From / To** search card with instant swap and quick-pick destination chips (`Main Gate`, `Main Block`, `SV Block`, `Library`, `Food Court`, `Stadium`).
+  - Tap any station marker on the map to view its details and set it as start or destination.
+  - Expandable bottom sheet with walking time, distance in metres, transfer count, and step-by-step directions.
 
-Authored contribution:
+---
 
-- `src/utils/dijkstra.ts`
-- `src/utils/dijkstra.test.ts`
+## Tech Stack
 
-Required shared-project dependencies, included so the original tests and
-algorithm types remain intact:
+| Layer | Technology |
+| --- | --- |
+| Framework | React 19 + TypeScript |
+| Build Tool | Vite 8 |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) |
+| Map Engine | Leaflet + OpenStreetMap Tiles (No API Key) |
+| Icons | Lucide React |
+| Routing Engine | Custom Dijkstra's Algorithm over `(station, line)` states |
+| Testing | Vitest |
 
-- `src/types/campus.ts` - shared station, edge, and route types.
-- `src/data/campusNetwork.ts` - campus graph used by the route tests.
-- `src/utils/distance.ts` - helper used to build the campus graph.
+---
 
-The shared dependency files are included for execution only; they are not
-claimed as my individual contribution. The rest of the team application is
-intentionally excluded.
+## How to Run Locally
 
-## Run the tests
+### Prerequisites
+- **Node.js** v18+ (tested on Node v24)
+- **npm** v9+
 
-Prerequisites: Node.js 20 or newer and npm.
-
+### Setup & Development
 ```bash
+# 1. Install dependencies
 npm install
-npm test
+
+# 2. Start the development server
+npm run dev
 ```
+Open the local URL printed by Vite (typically `http://localhost:5173`).
+
+### Run Tests & Production Build
+```bash
+# Run unit tests (Dijkstra routing, tie-breaking, Haversine 1.3 m/s calculation)
+npm test
+
+# Type-check and build for production
+npm run build
+
+# Preview the production build locally
+npm run preview
+```
+
+---
+
+## Deployment Guide
+
+RevaVerse is a static single-page application (SPA) with zero backend dependencies and no API keys:
+
+### Option 1: Vercel (Recommended)
+1. Push this repository to GitHub/GitLab/Bitbucket.
+2. Import the project in [Vercel](https://vercel.com/new).
+3. Keep the default Vite settings (**Build Command:** `npm run build`, **Output Directory:** `dist`).
+4. Click **Deploy**.
+
+### Option 2: Netlify
+1. Connect your repository in [Netlify](https://app.netlify.com/).
+2. Set **Build command** to `npm run build` and **Publish directory** to `dist`.
+3. Click **Deploy site**.
+
+### Option 3: Cloudflare Pages / GitHub Pages
+- Run `npm run build` and publish the generated `dist/` folder.
+- If deploying to a subpath on GitHub Pages (e.g., `https://<user>.github.io/RevaVerse/`), set `base: '/RevaVerse/'` in `vite.config.ts`.
