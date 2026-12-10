@@ -1,6 +1,0 @@
-{
-  "name": "REVA University Campus Route Finder",
-  "description": "Interactive 2D pixel-art campus map and A* route finder for REVA University (Rukmini Knowledge Park, Bengaluru), traced from Google Maps satellite imagery.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
